@@ -33,8 +33,19 @@ export default function StatsPanel({ stats, ranks }: Props) {
             <div className="stat-label">今日发车数</div>
           </div>
           <div className="stat-box">
+            <div className="stat-value">{stats.totalArrivals}</div>
+            <div className="stat-label">今日到站数</div>
+          </div>
+        </div>
+
+        <div className="stat-row">
+          <div className="stat-box">
             <div className="stat-value">{stats.currentPassengers.toLocaleString()}</div>
             <div className="stat-label">当前在站人数</div>
+          </div>
+          <div className="stat-box">
+            <div className="stat-value">{stats.onTimeRate.toFixed(1)}%</div>
+            <div className="stat-label">准点率</div>
           </div>
         </div>
 

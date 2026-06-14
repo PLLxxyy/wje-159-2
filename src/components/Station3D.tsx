@@ -2,10 +2,11 @@ import { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, Text } from "@react-three/drei";
 import * as THREE from "three";
-import type { TrainInfo } from "../types";
+import type { TrainInfo, ArrivalInfo } from "../types";
 
 interface Props {
   trains: TrainInfo[];
+  arrivals: ArrivalInfo[];
   selectedPlatform: number | null;
 }
 
@@ -183,6 +184,33 @@ function Trains({ trains }: { trains: TrainInfo[] }) {
   );
 }
 
+function ArrivingTrains({ arrivals }: { arrivals: ArrivalInfo[] }) {
+  const trainPositions = useMemo(() => {
+    const positions: { arrival: ArrivalInfo; pos: [number, number, number]; color: string }[] = [];
+    arrivals.forEach((arrival) => {
+      const z = (arrival.platform - 1 - (PLATFORM_COUNT - 1) / 2) * PLATFORM_SPACING;
+      if (arrival.status !== "arrived") {
+        const numericId = Number(arrival.id.replace(/\D/g, "")) || 0;
+        const x = ((numericId * 43) % 100) / 100 * 6 - 3;
+        positions.push({
+          arrival,
+          pos: [x, 0.15, z + PLATFORM_SPACING * 0.28],
+          color: arrival.status === "arriving" ? "#6b3a1a" : "#6a3a2a",
+        });
+      }
+    });
+    return positions;
+  }, [arrivals]);
+
+  return (
+    <group>
+      {trainPositions.map((tp, i) => (
+        <TrainBox key={`arr-${tp.arrival.id}-${i}`} position={tp.pos} color={tp.color} />
+      ))}
+    </group>
+  );
+}
+
 function Ground() {
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
@@ -222,7 +250,7 @@ function Roof() {
   );
 }
 
-function Scene({ trains, selectedPlatform }: Props) {
+function Scene({ trains, arrivals, selectedPlatform }: Props) {
   return (
     <>
       <ambientLight intensity={0.3} />
@@ -241,6 +269,7 @@ function Scene({ trains, selectedPlatform }: Props) {
         />
       ))}
       <Trains trains={trains} />
+      <ArrivingTrains arrivals={arrivals} />
       <Roof />
 
       <OrbitControls
@@ -258,13 +287,13 @@ function Scene({ trains, selectedPlatform }: Props) {
   );
 }
 
-export default function Station3D({ trains, selectedPlatform }: Props) {
+export default function Station3D({ trains, arrivals, selectedPlatform }: Props) {
   return (
     <Canvas
       camera={{ position: [12, 10, 12], fov: 50, near: 0.1, far: 100 }}
       style={{ width: "100%", height: "100%", background: "transparent" }}
     >
-      <Scene trains={trains} selectedPlatform={selectedPlatform} />
+      <Scene trains={trains} arrivals={arrivals} selectedPlatform={selectedPlatform} />
     </Canvas>
   );
 }

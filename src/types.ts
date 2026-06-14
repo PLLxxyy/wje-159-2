@@ -8,8 +8,18 @@ export interface TrainInfo {
   status: "waiting" | "checking" | "departed";
 }
 
+export interface ArrivalInfo {
+  id: string;
+  trainNo: string;
+  from: string;
+  arrivalTime: string;
+  platform: number;
+  status: "approaching" | "arriving" | "arrived";
+}
+
 export interface DailyStats {
   totalDepartures: number;
+  totalArrivals: number;
   onTimeRate: number;
   currentPassengers: number;
 }

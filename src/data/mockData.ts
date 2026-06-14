@@ -1,4 +1,4 @@
-import type { TrainInfo, DailyStats, DestinationRank, NoticeItem } from "../types";
+import type { TrainInfo, ArrivalInfo, DailyStats, DestinationRank, NoticeItem } from "../types";
 
 const destinations = [
   "北京南", "上海虹桥", "广州南", "深圳北", "成都东",
@@ -39,9 +39,27 @@ export function generateTrains(count: number = 18): TrainInfo[] {
   }));
 }
 
+export function generateArrivals(count: number = 12): ArrivalInfo[] {
+  const fromCities = [
+    "北京南", "上海虹桥", "广州南", "深圳北", "成都东",
+    "武汉", "西安北", "南京南", "杭州东", "重庆西",
+    "天津南", "长沙南",
+  ];
+  const statuses: ArrivalInfo["status"][] = ["approaching", "arriving", "arrived"];
+  return Array.from({ length: count }, (_, i) => ({
+    id: `arrival-${i}`,
+    trainNo: generateTrainNo(i + 100),
+    from: fromCities[i % fromCities.length],
+    arrivalTime: generateTime(i + 50),
+    platform: (i % 6) + 1,
+    status: statuses[i % 3],
+  }));
+}
+
 export function generateStats(): DailyStats {
   return {
     totalDepartures: 120 + Math.floor(Math.random() * 40),
+    totalArrivals: 100 + Math.floor(Math.random() * 35),
     onTimeRate: 92 + Math.random() * 7,
     currentPassengers: 8000 + Math.floor(Math.random() * 4000),
   };
@@ -67,5 +85,6 @@ export const notices: NoticeItem[] = [
 ];
 
 export const initialTrains = generateTrains(18);
+export const initialArrivals = generateArrivals(12);
 export const initialStats = generateStats();
 export const initialRanks = generateDestinationRanks();
